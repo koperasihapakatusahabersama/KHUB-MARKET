@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Koperasi — Katalog & Anggota</title>
+  <style>
+    :root { --primary: #0f3d7a; --accent: #c59b27; --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: #fff; border-bottom: 3px solid var(--accent); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 52px; width: 52px; object-fit: contain; border-radius: 8px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn { cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 0.9rem; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .toolbar input, .toolbar select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .badge { background: var(--primary); color: #fff; padding: 2px 9px; border-radius: 99px; font-size: 0.8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .grid.g1 { grid-template-columns: 1fr; }
+    .grid.g2 { grid-template-columns: repeat(2, 1fr); }
+    .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+    .card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; flex-direction: column; border: 1px solid #e2e8f0; }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; cursor: pointer; }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+    .cat-tag { font-size: 0.72rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .card-title { font-weight: 700; font-size: 1rem; margin: 4px 0; }
+    .price { font-weight: 800; color: var(--primary); font-size: 1.05rem; margin-bottom: 6px; }
+    .seller { font-size: 0.8rem; color: var(--muted); margin-top: auto; padding-top: 8px; }
+    .card-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .card-actions .btn { flex: 1; justify-content: center; }
+    .sold-card { opacity: 0.72; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 14px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; position: relative; }
+    .close-x { position: absolute; right: 14px; top: 12px; background: #f1f5f9; border-radius: 50%; width: 32px; height: 32px; justify-content: center; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+    .terms-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; font-size: 0.82rem; white-space: pre-line; max-height: 130px; overflow-y: auto; margin-bottom: 10px; }
+    .hidden { display: none !important; }
+    footer { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.85rem; margin-top: 40px; border-top: 1px solid #e2e8f0; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    .thumb-strip { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .thumb-strip img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 2px solid #cbd5e1; cursor: pointer; }
+    .thumb-strip img.active { border-color: var(--primary); }
+      button:active { transform: scale(0.95); filter: brightness(0.85); }
+    #busyOverlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; }
+    #busyOverlay div { background:#fff; color:#0f172a; padding:16px 24px; border-radius:10px; font-weight:600; }
+    @media (max-width: 600px) {
+      header { padding: 8px 12px; gap: 8px; }
+      .brand img { height: 40px; width: 40px; }
+      .brand h1 { font-size: 1.05rem; }
+      .brand p { font-size: 0.72rem; }
+      .container { margin: 12px auto; padding: 0 10px; }
+      .toolbar > * { flex: 1 1 100% !important; min-width: 0; }
+      .toolbar input, .toolbar select { flex: 1 1 100% !important; width: 100%; min-width: 0; }
+      .modal-box > h2 { overflow-wrap: anywhere; }
+      .toolbar > div:first-child { flex-wrap: wrap; min-width: 0 !important; }
+      input, select, textarea { font-size: 16px !important; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .grid.g1 { grid-template-columns: minmax(0, 1fr); }
+      .grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .grid.g4 .card { border-radius: 6px; }
+      .grid.g4 .card > img { height: auto !important; aspect-ratio: 1; }
+      .grid.g4 .card-body { padding: 4px; }
+      .grid.g4 .cat-tag, .grid.g4 .seller, .grid.g4 .card-actions { display: none; }
+      .grid.g4 .card-title { font-size: 0.68rem; margin: 0 0 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .grid.g4 .price { font-size: 0.66rem; margin: 0; }
+      .grid:not(.g1) .card img { height: 130px; }
+      .card-body { padding: 8px; overflow-wrap: anywhere; }
+      .card-actions { flex-wrap: wrap; }
+      .modal { padding: 8px; }
+      .modal-box { padding: 16px 12px; max-height: 92vh; max-height: 92dvh; }
+      .modal-box h2 { font-size: 1.15rem; padding-right: 36px; }
+      .btn, button { min-height: 40px; }
+      .close-x { width: 40px; height: 40px; }
+      #postPhotoList { grid-template-columns: repeat(2, 1fr) !important; }
+      #postPhotoList .btn { font-size: 0.85rem !important; }
+      .table-wrap table, #adminProductList { font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img id="koperasiLogo" src="logo.png" alt="Logo Koperasi" onerror="this.style.display='none'" />
+    <div>
+      <h1 class="dyn-kop-name">Portal Koperasi</h1>
+      <p id="kopTagline">Katalog Komunitas — Jual Beli & Info Anggota</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a id="regFormBtn" href="#" target="_blank" class="btn btn-outline hidden">Daftar Anggota</a>
+    <button class="btn btn-primary" onclick="openModal('postModal')">+ Pasang Iklan</button>
+    <button id="adminBtn" class="btn btn-outline" style="display:none;" onclick="openModal('adminModal')">Admin</button>
+    <button class="btn btn-outline btn-sm" title="Pengaturan Koneksi Database" onclick="openModal('setupModal')">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div style="display:flex; gap:8px; flex:1; min-width:240px;">
+      <input type="text" id="searchInput" placeholder="Cari produk atau penjual..." oninput="renderCatalog()" style="flex:1;" />
+      <select id="catFilter" onchange="renderCatalog()">
+        <option value="">Semua Kategori</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-outline btn-sm" onclick="setGrid('g1')">1x1</button>
+      <button class="btn btn-outline btn-sm" onclick="setGrid('g2')">2x2</button>
+      <button class="btn btn-outline btn-sm" onclick="setGrid('g4')">4x4</button>
+    </div>
+  </div>
+
+  <p id="loadingMsg">Memuat katalog produk...</p>
+
+  <div class="section-head">
+    <h2>Produk Tersedia <span class="badge" id="availCount">0</span></h2>
+  </div>
+  <div class="grid" id="availGrid"></div>
+
+  <div class="section-head">
+    <h2>Sudah Terjual (Sold) <span class="badge" id="soldCount">0</span></h2>
+  </div>
+  <div class="grid" id="soldGrid"></div>
+</div>
+
+<footer>
+  © <span id="yearNow"></span> <span class="dyn-kop-name">Portal Koperasi</span>
+</footer>
+
+<!-- MODAL 0: AUTO-CONNECT DATABASE URL -->
+<div class="modal" id="setupModal">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal('setupModal')">✕</button>
+    <h2 style="margin-top:0; color:var(--primary);">Hubungkan Database Koperasi</h2>
+    <p style="font-size:0.88rem; color:var(--muted);">Tempelkan <b>Web App URL</b> dari Google Apps Script Koperasi Anda di bawah ini:</p>
+    <div class="field">
+      <label>Google Apps Script Web App URL *</label>
+      <input type="url" id="setupApiInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveApiUrl()">Simpan & Muat Katalog</button>
+  </div>
+</div>
+
+<!-- MODAL 1: DETAIL PRODUK -->
+<div class="modal" id="detailModal">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal('detailModal')">✕</button>
+    <img id="detImg" src="" title="Klik untuk perbesar" onclick="showFull(this.src)" style="cursor:zoom-in; width:100%; max-height:300px; object-fit:contain; background:#f1f5f9; border-radius:8px;" />
+    <div id="detThumbs" class="thumb-strip"></div>
+    <h2 id="detName" style="margin:12px 0 4px;"></h2>
+    <div class="price" id="detPrice"></div>
+    <p id="detDesc" style="white-space:pre-line; font-size:0.92rem;"></p>
+    <p class="seller" id="detSeller"></p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <a id="detWaBtn" href="#" target="_blank" class="btn btn-primary" style="flex:1; justify-content:center;">Pesan via WhatsApp</a>
+      <button id="detEditBtn" class="btn btn-outline">Edit / Kelola</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: PASANG IKLAN (KHUSUS ANGGOTA) -->
+<div class="modal" id="postModal">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal('postModal')">✕</button>
+    <h2 style="margin-top:0; color:var(--primary);">Pasang Iklan (Khusus Anggota)</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Hanya anggota terdaftar <span class="dyn-kop-name">Koperasi</span> yang dapat memasang iklan.</p>
+
+    <div id="memberLoginStep">
+      <div class="field"><label>Nomor ID Anggota *</label><input type="text" id="loginMemberId" placeholder="Contoh: KOP-001" /></div>
+      <div class="field"><label>PIN Anggota *</label><input type="password" id="loginMemberPin" placeholder="Masukkan PIN Anda" /></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="verifyMemberLogin()">Verifikasi Keanggotaan</button>
+    </div>
+
+    <div id="memberPostStep" class="hidden">
+      <div style="background:#eff6ff; padding:8px 12px; border-radius:8px; font-size:0.85rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span><b>Anggota Terverifikasi:</b> <span id="verifiedMemberName"></span></span>
+        <button class="btn btn-outline btn-sm" onclick="logoutMember()">Ganti Akun</button>
+      </div>
+      <div class="field"><label>Nama Produk *</label><input type="text" id="postName" /></div>
+      <div class="field"><label>Kategori *</label><select id="postCat"></select></div>
+      <div class="field"><label>Harga (Rp) *</label><input type="number" id="postPrice" /></div>
+      <div class="field"><label>Deskripsi Produk *</label><textarea id="postDesc" rows="3"></textarea></div>
+      <div class="field">
+        <label>Foto Produk (Maks. 4 Foto)</label>
+        <div id="postPhotoList" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;"></div>
+        <input type="file" id="postFiles" accept="image/*" multiple style="display:none" onchange="postPicked(this)" />
+      </div>
+      <div class="field"><label>Nama Penjual *</label><input type="text" id="postSeller" /></div>
+      <div class="field"><label>Nomor WhatsApp Penjual *</label><input type="text" id="postWa" placeholder="628123456789" /></div>
+
+      <label style="font-size:0.85rem; font-weight:700;" id="dynTermsTitle">Syarat & Ketentuan:</label>
+      <div class="terms-box" id="dynTermsBody"></div>
+      <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.83rem; margin-bottom:12px;">
+        <input type="checkbox" id="agreeTerms" style="margin-top:3px;" />
+        <span>Saya telah membaca dan menyetujui Syarat & Ketentuan di atas.</span>
+      </label>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="submitProduct()">Publikasikan Iklan Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: EDIT / KELOLA IKLAN -->
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal('editModal')">✕</button>
+    <h2 style="margin-top:0; color:var(--primary);">Edit / Kelola Iklan Anggota</h2>
+    <input type="hidden" id="editId" />
+    <div class="field"><label>Nama Produk *</label><input type="text" id="editName" /></div>
+    <div class="field"><label>Kategori *</label><select id="editCat"></select></div>
+    <div class="field"><label>Harga (Rp) *</label><input type="number" id="editPrice" /></div>
+    <div class="field"><label>Deskripsi Produk *</label><textarea id="editDesc" rows="3"></textarea></div>
+    <div class="field">
+      <label>Foto Produk (Maks. 4 Foto)</label>
+      <div id="editPhotoList" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
+      <button type="button" class="btn btn-outline btn-sm" id="addPhotoBtn" onclick="pickPhoto(-1)">+ Tambah Foto</button>
+      <input type="file" id="editFiles" accept="image/*" style="display:none" onchange="photoPicked(this)" />
+    </div>
+    <div class="field"><label>Nama Penjual *</label><input type="text" id="editSeller" /></div>
+    <div class="field"><label>Nomor WhatsApp Penjual *</label><input type="text" id="editWa" /></div>
+    <div class="field"><label>Masukkan PIN Anggota Anda (atau Master Admin PIN) *</label><input type="password" id="editPin" /></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="saveProductEdit()">Simpan Perubahan</button>
+      <button class="btn btn-accent" onclick="productAction('sold')">Tandai Terjual (Sold)</button>
+      <button class="btn btn-danger" onclick="productAction('delete')">Hapus Iklan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: PANEL ADMIN -->
+<div class="modal" id="adminModal">
+  <div class="modal-box" style="max-width:650px;">
+    <button class="close-x" onclick="closeModal('adminModal')">✕</button>
+    <h2 style="margin-top:0; color:var(--primary);">Panel Admin Koperasi</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Khusus Pengurus / Admin <span class="dyn-kop-name">Koperasi</span>.</p>
+
+    <div id="adminLoginBox">
+      <div class="field"><label>Masukkan Master Admin PIN:</label><input type="password" id="adminPinInput" /></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="verifyAdminLogin()">Masuk ke Panel Admin</button>
+    </div>
+
+    <div id="adminPanelBox" class="hidden">
+      <div style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="font-size:0.9rem;">+ Tambah / Aktifkan Anggota Baru</b>
+          <button class="btn btn-outline btn-sm" onclick="copyShareableUrl()">🔗 Salin Link Publik</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="newMemId" placeholder="ID (mis: KOP-021)" style="flex:1; padding:7px; border:1px solid #cbd5e1; border-radius:6px;" />
+          <input type="text" id="newMemName" placeholder="Nama Anggota" style="flex:1; padding:7px; border:1px solid #cbd5e1; border-radius:6px;" />
+          <input type="text" id="newMemPin" placeholder="PIN (1234)" style="width:95px; padding:7px; border:1px solid #cbd5e1; border-radius:6px;" />
+          <button class="btn btn-primary btn-sm" onclick="adminAddMember()">Tambah</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>PIN</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="adminMemberList"></tbody>
+        </table>
+      </div>
+      <h3 style="color:var(--primary); margin-bottom:6px;">Kelola Produk</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; font-size:0.85rem; text-align:left;">
+          <thead><tr><th>Produk</th><th>Penjual</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="adminProductList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="fullView" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,0.92); align-items:center; justify-content:center; cursor:zoom-out;">
+  <img id="fullImg" alt="Foto ukuran penuh" style="max-width:96%; max-height:96%; object-fit:contain;" />
+  <button type="button" class="close-x" aria-label="Tutup" style="position:fixed; top:16px; right:16px;">✕</button>
+</div>
+<div id="busyOverlay" role="status"><div>⏳ Sudah diklik, sedang diproses…</div></div>
+<script>
+  const DEFAULT_API_URL = "";
+  const urlParams = new URLSearchParams(window.location.search);
+  let API_URL = urlParams.get("api") || localStorage.getItem("koperasi_api_url") || DEFAULT_API_URL;
+  if (urlParams.get("api")) localStorage.setItem("koperasi_api_url", urlParams.get("api"));
+
+  let allProducts = [];
+  let verifiedMember = null;
+  let adminPinSession = "";
+
+  document.getElementById("yearNow").textContent = new Date().getFullYear();
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function setGrid(cls) {
+    document.getElementById("availGrid").className = "grid " + cls;
+    document.getElementById("soldGrid").className = "grid " + cls;
+  }
+
+  function saveApiUrl() {
+    const val = document.getElementById("setupApiInput").value.trim();
+    if (!val.startsWith("https://")) return alert("Masukkan URL Web App Google Apps Script yang valid.");
+    API_URL = val;
+    localStorage.setItem("koperasi_api_url", val);
+    closeModal("setupModal");
+    loadCatalog();
+  }
+
+  function copyShareableUrl() {
+    if (!API_URL) return alert("Web App URL belum diatur.");
+    const shareUrl = window.location.origin + window.location.pathname + "?api=" + encodeURIComponent(API_URL);
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      alert("Link publik otomatis tersalin!\nBagikan link ini ke anggota agar langsung terhubung tanpa setup:\n\n" + shareUrl);
+    });
+  }
+
+  async function loadCatalog() {
+    if (!API_URL) {
+      document.getElementById("loadingMsg").textContent = "Database belum terhubung. Silakan masukkan Web App URL.";
+      openModal("setupModal");
+      return;
+    }
+    document.getElementById("setupApiInput").value = API_URL;
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      if (data.koperasiName) {
+        document.title = data.koperasiName + " — Katalog & Portal";
+        document.querySelectorAll(".dyn-kop-name").forEach(el => el.textContent = data.koperasiName);
+      }
+      if (data.koperasiTagline) document.getElementById("kopTagline").textContent = data.koperasiTagline;
+      if (data.termsTitle) document.getElementById("dynTermsTitle").textContent = data.termsTitle + ":";
+      if (data.termsBody) document.getElementById("dynTermsBody").textContent = data.termsBody;
+      if (data.formUrl) {
+        const regBtn = document.getElementById("regFormBtn");
+        regBtn.href = data.formUrl;
+        regBtn.classList.remove("hidden");
+      }
+
+      const cats = data.categories || [];
+      ["catFilter", "postCat", "editCat"].forEach(selId => {
+        const sel = document.getElementById(selId);
+        const firstOpt = selId === "catFilter" ? '<option value="">Semua Kategori</option>' : "";
+        sel.innerHTML = firstOpt + cats.map(c => '<option value="' + c + '">' + c + '</option>').join("");
+      });
+
+      allProducts = data.products || [];
+      document.getElementById("loadingMsg").classList.add("hidden");
+      renderCatalog();
+    } catch (err) {
+      document.getElementById("loadingMsg").textContent = "Gagal memuat katalog. Periksa koneksi atau Web App URL.";
+    }
+  }
+
+  function renderCatalog() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const cat = document.getElementById("catFilter").value;
+    const avail = [], sold = [];
+
+    allProducts.forEach(p => {
+      const matchQ = !q || String(p["Product Name"]).toLowerCase().includes(q) || String(p["Seller Name"]).toLowerCase().includes(q);
+      const matchC = !cat || p["Category"] === cat;
+      if (!matchQ || !matchC) return;
+      if (String(p["Status"]).toLowerCase() === "sold") sold.push(p);
+      else if (String(p["Status"]).toLowerCase() === "approved") avail.push(p);
+    });
+
+    document.getElementById("availCount").textContent = avail.length;
+    document.getElementById("soldCount").textContent = sold.length;
+    document.getElementById("availGrid").innerHTML = avail.map(p => cardHTML(p, false)).join("");
+    document.getElementById("soldGrid").innerHTML = sold.map(p => cardHTML(p, true)).join("");
+  }
+
+  function cardHTML(p, isSold) {
+    const placeholder = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="18">Tidak Ada Foto</text></svg>');
+    const img = p.ImageUrl || placeholder;
+    const price = "Rp " + Number(p["Price"] || 0).toLocaleString("id-ID");
+    const idJson = JSON.stringify(p.ID);
+    return '<div class="card ' + (isSold ? "sold-card" : "") + '">' +
+      '<img src="' + img + '" alt="' + (p["Product Name"] || "") + '" onerror="this.src=\'' + placeholder + '\'" onclick=\'openDetail(' + idJson + ')\' />' +
+      '<div class="card-body">' +
+        '<div class="cat-tag">' + (p["Category"] || "Umum") + '</div>' +
+        '<div class="card-title">' + (p["Product Name"] || "") + '</div>' +
+        '<div class="price">' + price + '</div>' +
+        '<div class="seller">Penjual: ' + (p["Seller Name"] || "-") + '</div>' +
+        '<div class="card-actions">' +
+          '<button class="btn btn-outline btn-sm" onclick=\'openDetail(' + idJson + ')\'>Detail</button>' +
+          '<button class="btn btn-outline btn-sm" onclick=\'openEdit(' + idJson + ')\'>Edit</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function openDetail(id) {
+    const p = allProducts.find(x => String(x.ID) === String(id));
+    if (!p) return;
+    const mainImg = document.getElementById("detImg");
+    const urls = Array.isArray(p.ImageUrls) && p.ImageUrls.length ? p.ImageUrls : (p.ImageUrl ? [p.ImageUrl] : []);
+    mainImg.src = urls[0] || "";
+    mainImg.style.display = urls.length ? "block" : "none";
+
+    const thumbsDiv = document.getElementById("detThumbs");
+    if (urls.length > 1) {
+      thumbsDiv.innerHTML = urls.map((u, idx) =>
+        '<img src="' + u + '" class="' + (idx === 0 ? "active" : "") + '" onclick="document.getElementById(\'detImg\').src=this.src; this.parentNode.querySelectorAll(\'img\').forEach(i=>i.classList.remove(\'active\')); this.classList.add(\'active\');" />'
+      ).join("");
+    } else {
+      thumbsDiv.innerHTML = "";
+    }
+
+    document.getElementById("detName").textContent = p["Product Name"];
+    document.getElementById("detPrice").textContent = "Rp " + Number(p["Price"] || 0).toLocaleString("id-ID");
+    document.getElementById("detDesc").textContent = p["Description"] || "";
+    document.getElementById("detSeller").textContent = "Penjual: " + (p["Seller Name"] || "-");
+
+    let wa = String(p["Seller WA"] || "").replace(/[^0-9]/g, "");
+    if (wa.startsWith("0")) wa = "62" + wa.slice(1);
+    const sellerName = p["Seller Name"] || "Penjual";
+    const prodName = p["Product Name"] || "Produk";
+    const msg = encodeURIComponent("Halo " + sellerName + ", saya tertarik dengan produk \"" + prodName + "\" di katalog koperasi.");
+    document.getElementById("detWaBtn").href = "https://wa.me/" + wa + "?text=" + msg;
+
+    document.getElementById("detEditBtn").onclick = () => { closeModal("detailModal"); openEdit(id); };
+    openModal("detailModal");
+  }
+
+  function showFull(src) {
+    // Foto dari Drive: minta ukuran lebih besar daripada versi katalog
+    document.getElementById("fullImg").src = src.replace("=w800", "=w2000");
+    document.getElementById("fullView").style.display = "flex";
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.getElementById("fullView").style.display = "none";
+  });
+
+  async function apiPost(payload) {
+    const busy = document.getElementById("busyOverlay");
+    document.activeElement.blur();
+    busy.style.display = "flex";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+      return await res.json();
+    } catch (err) {
+      return { ok: false, message: "Koneksi bermasalah. Cek katalog dulu sebelum mencoba lagi." };
+    } finally {
+      busy.style.display = "none";
+    }
+  }
+
+  async function verifyMemberLogin() {
+    const memberId = document.getElementById("loginMemberId").value.trim();
+    const memberPin = document.getElementById("loginMemberPin").value.trim();
+    const res = await apiPost({ action: "verifyMember", memberId, memberPin });
+    if (!res.ok) return alert(res.message);
+    verifiedMember = { memberId, memberPin, name: res.name, wa: res.wa };
+    document.getElementById("verifiedMemberName").textContent = res.name + " (" + memberId + ")";
+    document.getElementById("postSeller").value = res.name || "";
+    document.getElementById("postWa").value = res.wa || "";
+    document.getElementById("memberLoginStep").classList.add("hidden");
+    document.getElementById("memberPostStep").classList.remove("hidden");
+  }
+
+  function logoutMember() {
+    verifiedMember = null;
+    document.getElementById("memberLoginStep").classList.remove("hidden");
+    document.getElementById("memberPostStep").classList.add("hidden");
+  }
+
+  function filesToBase64(fileList) {
+    return Promise.all(Array.from(fileList).slice(0, 4).map(file => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, type: file.type, base64: reader.result.split(",")[1] });
+      reader.readAsDataURL(file);
+    })));
+  }
+
+  async function submitProduct() {
+    if (!verifiedMember) return alert("Silakan verifikasi keanggotaan terlebih dahulu.");
+    if (!document.getElementById("agreeTerms").checked) return alert("Setujui Syarat & Ketentuan.");
+    const images = postPhotos;
+    const res = await apiPost({
+      action: "create",
+      memberId: verifiedMember.memberId,
+      memberPin: verifiedMember.memberPin,
+      productName: document.getElementById("postName").value.trim(),
+      category: document.getElementById("postCat").value,
+      price: document.getElementById("postPrice").value,
+      description: document.getElementById("postDesc").value.trim(),
+      sellerName: document.getElementById("postSeller").value.trim(),
+      sellerWa: document.getElementById("postWa").value.trim(),
+      agreedTerms: true,
+      images
+    });
+    alert(res.message);
+    if (res.ok) { postPhotos = []; renderPostPhotos(); closeModal("postModal"); loadCatalog(); }
+  }
+
+  let editPhotos = [];
+  let photosChanged = false;
+  let replaceIndex = -1;
+
+  function renderEditPhotos() {
+    const list = document.getElementById("editPhotoList");
+    list.innerHTML = "";
+    editPhotos.forEach((photo, i) => {
+      const box = document.createElement("div");
+      box.style.cssText = "display:flex; flex-direction:column; gap:4px; width:90px;";
+      const img = document.createElement("img");
+      img.src = photo.src;
+      img.style.cssText = "width:90px; height:90px; object-fit:cover; border-radius:6px;";
+      img.style.cursor = "zoom-in";
+      img.onclick = () => showFull(img.src);
+      box.appendChild(img);
+      const addButton = (text, cls, action) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + cls;
+        btn.textContent = text;
+        btn.onclick = action;
+        box.appendChild(btn);
+      };
+      addButton(i === 0 ? "✓ Utama" : "Jadikan Utama", i === 0 ? "btn-primary" : "btn-outline", () => {
+        if (i === 0) return;
+        editPhotos.unshift(editPhotos.splice(i, 1)[0]);
+        photosChanged = true;
+        renderEditPhotos();
+      });
+      addButton("Ganti", "btn-outline", () => pickPhoto(i));
+      addButton("Hapus", "btn-danger", () => { editPhotos.splice(i, 1); photosChanged = true; renderEditPhotos(); });
+      list.appendChild(box);
+    });
+    document.getElementById("addPhotoBtn").style.display = editPhotos.length < 4 ? "" : "none";
+  }
+
+  function pickPhoto(index) {
+    replaceIndex = index;
+    document.getElementById("editFiles").click();
+  }
+
+  async function photoPicked(input) {
+    if (!input.files.length) return;
+    const [file] = await filesToBase64(input.files);
+    input.value = "";
+    const photo = { src: "data:" + file.type + ";base64," + file.base64, data: file };
+    if (replaceIndex >= 0) editPhotos[replaceIndex] = photo;
+    else if (editPhotos.length < 4) editPhotos.push(photo);
+    photosChanged = true;
+    renderEditPhotos();
+  }
+
+  let postPhotos = [];
+
+  function renderPostPhotos() {
+    const list = document.getElementById("postPhotoList");
+    list.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+      const box = document.createElement("div");
+      box.style.cssText = "display:flex; flex-direction:column; gap:4px; min-width:0;";
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.style.cssText = "aspect-ratio:1; width:100%; padding:0; overflow:hidden; border-radius:6px; background:#f1f5f9; cursor:pointer; font-size:28px; border:2px dashed #cbd5e1;";
+      box.appendChild(tile);
+      const photo = postPhotos[i];
+      if (!photo) {
+        tile.textContent = "+";
+        tile.onclick = () => document.getElementById("postFiles").click();
+      } else {
+        const img = document.createElement("img");
+        img.src = "data:" + photo.type + ";base64," + photo.base64;
+        img.style.cssText = "width:100%; height:100%; object-fit:cover; display:block;";
+        tile.appendChild(img);
+        const makeMain = () => { postPhotos.unshift(postPhotos.splice(i, 1)[0]); renderPostPhotos(); };
+        tile.onclick = () => showFull(img.src);
+        if (i === 0) tile.style.border = "3px solid var(--primary)";
+        const addButton = (text, cls, action) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm " + cls;
+          btn.style.cssText = "justify-content:center; padding:4px; font-size:11px;";
+          btn.textContent = text;
+          btn.onclick = action;
+          box.appendChild(btn);
+        };
+        addButton(i === 0 ? "✓ Utama" : "Jadikan Utama", i === 0 ? "btn-primary" : "btn-outline", makeMain);
+        addButton("Hapus", "btn-danger", () => { postPhotos.splice(i, 1); renderPostPhotos(); });
+      }
+      list.appendChild(box);
+    }
+  }
+
+  async function postPicked(input) {
+    const room = 4 - postPhotos.length;
+    if (input.files.length > room) alert("Maksimal 4 foto. Hanya " + room + " foto pertama yang ditambahkan.");
+    const added = await filesToBase64(Array.from(input.files).slice(0, room));
+    input.value = "";
+    postPhotos = postPhotos.concat(added);
+    renderPostPhotos();
+  }
+
+  renderPostPhotos();
+
+  function openEdit(id) {
+    const p = allProducts.find(x => String(x.ID) === String(id));
+    if (!p) return;
+    document.getElementById("editId").value = p.ID;
+    document.getElementById("editName").value = p["Product Name"];
+    document.getElementById("editCat").value = p["Category"];
+    document.getElementById("editPrice").value = p["Price"];
+    document.getElementById("editDesc").value = p["Description"];
+    document.getElementById("editSeller").value = p["Seller Name"];
+    document.getElementById("editWa").value = p["Seller WA"];
+    editPhotos = (p.ImagePaths || []).map((path, i) => ({ src: p.ImageUrls[i], data: { keep: path } }));
+    photosChanged = false;
+    renderEditPhotos();
+    document.getElementById("editPin").value = verifiedMember ? verifiedMember.memberPin : "";
+    openModal("editModal");
+  }
+
+  async function saveProductEdit() {
+    const res = await apiPost({
+      action: "edit",
+      id: document.getElementById("editId").value,
+      pin: document.getElementById("editPin").value.trim(),
+      productName: document.getElementById("editName").value.trim(),
+      category: document.getElementById("editCat").value,
+      price: document.getElementById("editPrice").value,
+      description: document.getElementById("editDesc").value.trim(),
+      sellerName: document.getElementById("editSeller").value.trim(),
+      sellerWa: document.getElementById("editWa").value.trim(),
+      photos: photosChanged ? editPhotos.map(x => x.data) : null
+    });
+    alert(res.message);
+    if (res.ok) { closeModal("editModal"); loadCatalog(); }
+  }
+
+  async function productAction(act) {
+    const res = await apiPost({ action: act, id: document.getElementById("editId").value, pin: document.getElementById("editPin").value.trim() });
+    alert(res.message);
+    if (res.ok) { closeModal("editModal"); loadCatalog(); }
+  }
+
+  async function verifyAdminLogin() {
+    const pin = document.getElementById("adminPinInput").value.trim();
+    const res = await apiPost({ action: "verifyAdmin", pin });
+    if (!res.ok) return alert(res.message);
+    adminPinSession = pin;
+    document.getElementById("adminLoginBox").classList.add("hidden");
+    document.getElementById("adminPanelBox").classList.remove("hidden");
+    renderAdminMembers(res.members || []);
+    await loadAdminProducts();
+  }
+
+  async function loadAdminProducts() {
+    const res = await apiPost({ action: "adminProducts", pin: adminPinSession });
+    if (!res.ok) return alert(res.message);
+    const body = document.getElementById("adminProductList");
+    body.innerHTML = "";
+    res.products.forEach(p => {
+      const row = body.insertRow();
+      [p.name, p.seller, p.status].forEach(text => row.insertCell().textContent = text);
+      const cell = row.insertCell();
+      const status = String(p.status).toLowerCase();
+      const addButton = (text, cls, action) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + cls;
+        btn.style.margin = "2px";
+        btn.textContent = text;
+        btn.onclick = () => adminProductAct(action, p);
+        cell.appendChild(btn);
+      };
+      if (status !== "approved") addButton("Pulihkan", "btn-outline", "restore");
+      if (status !== "deleted") addButton("Hapus", "btn-danger", "delete");
+    });
+  }
+
+  async function adminProductAct(action, p) {
+    if (action === "delete" && !confirm("Hapus produk \"" + p.name + "\"?")) return;
+    const res = await apiPost({ action, pin: adminPinSession, id: p.id });
+    alert(res.message);
+    if (res.ok) { loadAdminProducts(); loadCatalog(); }
+  }
+
+  // Tombol Admin muncul setelah logo diklik 5x (maks. jeda 1,5 detik antar klik)
+  let logoClicks = 0;
+  let logoTimer;
+  document.querySelector(".brand").addEventListener("click", () => {
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(() => logoClicks = 0, 1500);
+    if (++logoClicks === 5) {
+      document.getElementById("adminBtn").style.display = "";
+      logoClicks = 0;
+    }
+  });
+
+  function renderAdminMembers(members) {
+    document.getElementById("adminMemberList").innerHTML = members.map(m =>
+      '<tr>' +
+        '<td><b>' + m.memberId + '</b></td>' +
+        '<td>' + m.name + '</td>' +
+        '<td>' + m.pin + '</td>' +
+        '<td>' + m.status + '</td>' +
+        '<td>' +
+          '<button class="btn btn-outline btn-sm" onclick="adminMemAct(\'resetMemberPin\',\'' + m.memberId + '\')">Reset PIN</button> ' +
+          '<button class="btn btn-outline btn-sm" onclick="adminMemAct(\'toggleMember\',\'' + m.memberId + '\')">On/Off</button> ' +
+          '<button class="btn btn-danger btn-sm" onclick="adminMemAct(\'deleteMember\',\'' + m.memberId + '\')">Hapus</button>' +
+        '</td>' +
+      '</tr>'
+    ).join("");
+  }
+
+  async function adminAddMember() {
+    const res = await apiPost({
+      action: "addMember",
+      pin: adminPinSession,
+      memberId: document.getElementById("newMemId").value.trim(),
+      name: document.getElementById("newMemName").value.trim(),
+      memberPin: document.getElementById("newMemPin").value.trim() || "1234"
+    });
+    alert(res.message);
+    if (res.ok) verifyAdminLogin();
+  }
+
+  async function adminMemAct(action, memberId) {
+    const res = await apiPost({ action, pin: adminPinSession, memberId });
+    alert(res.message);
+    if (res.ok) verifyAdminLogin();
+  }
+
+  loadCatalog();
+</script>
+</body>
+</html>
